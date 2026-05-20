@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}首页 - {{ site_settings.site_name }}{% endblock %}
+
+{% block header %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center text-white">
+                <h1 class="display-4 fw-bold mb-3">{{ site_settings.site_name }}</h1>
+                <p class="lead mb-4">{{ site_settings.site_description }}</p>
+                <div class="hero-buttons">
+                    <a href="#articles" class="btn btn-light btn-lg me-3">
+                        <i class="fas fa-book-open me-2"></i>浏览文章
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>加入我们
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="hero-wave">
+        <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,96L48,90.7C96,85,192,75,288,69.3C384,64,480,64,576,69.3C672,75,768,85,864,85.3C960,85,1056,75,1152,64C1248,53,1344,43,1392,37.3L1440,32L1440,120L1392,120C1344,120,1248,120,1152,120C1056,120,960,120,864,120C768,120,672,120,576,120C480,120,384,120,288,120C192,120,96,120,48,120L0,120Z" fill="#f8f9fa"/>
+        </svg>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<section id="articles" class="py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="fw-bold"><i class="fas fa-newspaper text-primary me-2"></i>最新文章</h2>
+                <span class="text-muted">共 {{ articles.paginator.count }} 篇文章</span>
+            </div>
+
+            {% for article in articles %}
+            <article class="card article-card mb-4 shadow-sm hover-shadow">
+                <div class="row g-0">
+                    {% if article.cover_image %}
+                    <div class="col-md-4">
+                        <img src="{{ article.cover_image.url }}" class="img-fluid rounded-start article-cover" alt="{{ article.title }}">
+                    </div>
+                    {% endif %}
+                    <div class="{% if article.cover_image %}col-md-8{% else %}col-12{% endif %}">
+                        <div class="card-body">
+                            <div class="article-meta mb-2">
+                                <span class="badge bg-primary me-2">{{ article.publish_date|date:"Y-m-d" }}</span>
+                                <span class="text-muted"><i class="fas fa-user me-1"></i>{{ article.author.username }}</span>
+                                <span class="text-muted ms-3"><i class="fas fa-eye me-1"></i>{{ article.views }}</span>
+                            </div>
+                            <h3 class="card-title h4 mb-3">
+                                <a href="{{ article.get_absolute_url }}" class="text-dark text-decoration-none article-title">
+                                    {{ article.title }}
+                                </a>
+                            </h3>
+                            {% if article.summary %}
+                            <p class="card-text text-muted mb-3">{{ article.summary|truncatechars:150 }}</p>
+                            {% endif %}
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="article-tags">
+                                    {% for tag in article.tags.all %}
+                                    <a href="{% url 'tag_detail' tag.slug %}" class="badge bg-light text-dark me-1">{{ tag.name }}</a>
+                                    {% endfor %}
+                                </div>
+                                <a href="{{ article.get_absolute_url }}" class="btn btn-outline-primary btn-sm">
+                                    阅读更多 <i class="fas fa-arrow-right ms-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="text-center py-5">
+                <i class="fas fa-inbox text-muted fa-4x mb-3"></i>
+                <p class="text-muted">暂无文章</p>
+            </div>
+            {% endfor %}
+
+            {% if is_paginated %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}"><i class="fas fa-chevron-left"></i></a>
+                    </li>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}"><i class="fas fa-chevron-right"></i></a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <aside class="sidebar">
+                {% if user.is_authenticated %}
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body text-center">
+                        <div class="avatar-lg bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3">
+                            <i class="fas fa-user fa-2x"></i>
+                        </div>
+                        <h5 class="mb-1">{{ user.username }}</h5>
+                        <p class="text-muted small mb-3">{{ user.email }}</p>
+                        <a href="{% url 'article_create' %}" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-pen me-1"></i>写文章
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-fire text-warning me-2"></i>热门标签</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="tag-cloud">
+                            {% for tag in tags %}
+                            <a href="{% url 'tag_detail' tag.slug %}" class="tag-badge">{{ tag.name }} ({{ tag.article_count }})</a>
+                            {% empty %}
+                            <p class="text-muted small mb-0">暂无标签</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-clock text-info me-2"></i>文章归档</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            {% for date in archives %}
+                            <li class="mb-2">
+                                <a href="{% url 'archive' date.year date.month %}" class="text-decoration-none text-dark">
+                                    <i class="fas fa-calendar-alt me-2 text-muted"></i>
+                                    {{ date|date:"Y年m月" }}
+                                </a>
+                            </li>
+                            {% empty %}
+                            <p class="text-muted small mb-0">暂无归档</p>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

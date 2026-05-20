@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ article.title }} - {{ site_settings.site_name }}{% endblock %}
+
+{% block header %}
+<div class="article-hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-10 mx-auto text-center text-white py-5">
+                <div class="article-meta mb-3">
+                    <span class="badge bg-light text-dark me-2">{{ article.publish_date|date:"Y年m月d日" }}</span>
+                    <span class="me-2"><i class="fas fa-user me-1"></i>{{ article.author.username }}</span>
+                    <span><i class="fas fa-eye me-1"></i>{{ article.views }} 次浏览</span>
+                </div>
+                <h1 class="display-4 fw-bold mb-4">{{ article.title }}</h1>
+                {% if article.tags.all %}
+                <div class="article-tags">
+                    {% for tag in article.tags.all %}
+                    <a href="{% url 'tag_detail' tag.slug %}" class="badge bg-light text-dark me-2">{{ tag.name }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-sm">
+            {% if article.cover_image %}
+            <img src="{{ article.cover_image.url }}" class="card-img-top article-detail-cover" alt="{{ article.title }}">
+            {% endif %}
+            <div class="card-body p-lg-5">
+                {% if article.summary %}
+                <div class="alert alert-light border-left-primary mb-4">
+                    <p class="mb-0"><strong><i class="fas fa-quote-left me-2"></i>摘要：</strong>{{ article.summary }}</p>
+                </div>
+                {% endif %}
+
+                <div class="article-content markdown-body">
+                    {{ article.formatted_content|safe }}
+                </div>
+
+                <hr class="my-5">
+
+                <div class="article-footer">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div class="article-tags">
+                            <span class="text-muted me-2"><i class="fas fa-tags"></i> 标签：</span>
+                            {% for tag in article.tags.all %}
+                            <a href="{% url 'tag_detail' tag.slug %}" class="badge bg-secondary me-1">{{ tag.name }}</a>
+                            {% empty %}
+                            <span class="text-muted">无</span>
+                            {% endfor %}
+                        </div>
+                        {% if user == article.author %}
+                        <div class="article-actions">
+                            <a href="{% url 'article_update' article.pk %}" class="btn btn-outline-primary btn-sm me-2">
+                                <i class="fas fa-edit me-1"></i>编辑
+                            </a>
+                            <a href="{% url 'article_delete' article.pk %}" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash me-1"></i>删除
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="article-navigation mt-4">
+            <div class="row">
+                <div class="col-md-6">
+                    {% if previous_article %}
+                    <a href="{{ previous_article.get_absolute_url }}" class="card nav-card h-100 text-decoration-none">
+                        <div class="card-body">
+                            <span class="text-muted small"><i class="fas fa-chevron-left me-1"></i>上一篇</span>
+                            <p class="mb-0 mt-1 text-dark fw-medium">{{ previous_article.title }}</p>
+                        </div>
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 mt-3 mt-md-0">
+                    {% if next_article %}
+                    <a href="{{ next_article.get_absolute_url }}" class="card nav-card h-100 text-decoration-none text-end">
+                        <div class="card-body">
+                            <span class="text-muted small">下一篇<i class="fas fa-chevron-right ms-1"></i></span>
+                            <p class="mb-0 mt-1 text-dark fw-medium">{{ next_article.title }}</p>
+                        </div>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.1.0/github-markdown.min.css">
+<style>
+.markdown-body {
+    font-size: 16px;
+    line-height: 1.8;
+}
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+    margin-top: 24px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+.markdown-body pre {
+    padding: 16px;
+    overflow: auto;
+    font-size: 85%;
+    line-height: 1.45;
+    background-color: #f6f8fa;
+    border-radius: 6px;
+}
+.markdown-body code {
+    padding: .2em .4em;
+    margin: 0;
+    font-size: 85%;
+    background-color: rgba(175,184,193,0.2);
+    border-radius: 6px;
+}
+.markdown-body pre code {
+    padding: 0;
+    background-color: transparent;
+    border: 0;
+}
+.border-left-primary {
+    border-left: 4px solid #0d6efd;
+}
+</style>
+{% endblock %}

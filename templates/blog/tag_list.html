@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}标签 - {{ site_settings.site_name }}{% endblock %}
+
+{% block content %}
+<div class="py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold mb-3">
+            <i class="fas fa-tags text-primary me-3"></i>所有标签
+        </h1>
+        <p class="text-muted lead">浏览所有文章标签，快速找到感兴趣的内容</p>
+    </div>
+
+    <div class="row g-4">
+        {% for tag in tags %}
+        <div class="col-md-4 col-lg-3">
+            <a href="{% url 'tag_detail' tag.slug %}" class="text-decoration-none">
+                <div class="card tag-card h-100 hover-shadow text-center">
+                    <div class="card-body">
+                        <div class="tag-icon bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3">
+                            <i class="fas fa-tag fa-2x"></i>
+                        </div>
+                        <h3 class="h5 fw-bold mb-2 text-dark">{{ tag.name }}</h3>
+                        <span class="badge bg-primary rounded-pill">
+                            {{ tag.article_count }} 篇文章
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-tags text-muted fa-4x mb-3"></i>
+                <p class="text-muted">暂无标签</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
